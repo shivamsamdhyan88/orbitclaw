@@ -1,0 +1,1 @@
+{"name":"openclaw-credits-bot","version":"1.0.0","type":"module","description":"Usage watcher - reads .runtime session logs, deducts credits, stops Gateway when balance 0"}

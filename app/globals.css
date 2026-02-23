@@ -3,11 +3,43 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --muted: rgba(0, 0, 0, 0.06);
+  --card: rgba(255, 255, 255, 0.7);
+  --card-border: rgba(0, 0, 0, 0.08);
+  /* OpenClaw theme - dark navy black + deep purple */
+  --oc-bg: #0a0c0f;
+  --oc-bg-card: #12151a;
+  --oc-surface: #161a20;
+  --oc-surface-hover: #1c2129;
+  --oc-border: rgba(234, 234, 234, 0.08);
+  --oc-text: #EAEAEA;
+  --oc-text-muted: rgba(234, 234, 234, 0.6);
+  --oc-primary: #6C3BFF;
+  --oc-primary-hover: #8A63FF;
+  --oc-accent: #00E5FF;
+  --oc-accent-glow: rgba(0, 229, 255, 0.25);
+  /* Legacy app vars for dashboard */
+  --app-bg: #0a0c0f;
+  --app-charcoal: #161a20;
+  --app-charcoal-deep: #12151a;
+  --app-surface: #161a20;
+  --app-surface-hover: #1c2129;
+  --app-unselected: #ececec;
+  --app-unselected-text: #4a4a4a;
+  --app-text: #EAEAEA;
+  --app-text-muted: rgba(234, 234, 234, 0.6);
+  --app-accent: #6C3BFF;
+  --app-accent-hover: #8A63FF;
+  --app-highlight: #6C3BFF;
+  --app-highlight-hover: #8A63FF;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -16,11 +48,412 @@
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --muted: rgba(255, 255, 255, 0.08);
+    --card: rgba(10, 10, 10, 0.6);
+    --card-border: rgba(255, 255, 255, 0.12);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+
+/* App card - deep charcoal, subtle depth */
+.app-card {
+  background: var(--app-surface);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.app-card:hover {
+  background: var(--app-surface-hover);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* ========== Admin panel - global styles ========== */
+/* Use these classes in admin pages for consistent styling across dark/light mode.
+   Classes: admin-btn, admin-btn-primary, admin-btn-danger, admin-input, admin-card,
+   admin-table-wrap, admin-table-row-selected, export-link */
+
+/* Dark mode defaults (when .admin-panel-root without .admin-light-mode) */
+.admin-panel-root main {
+  --admin-bg: #222327;
+  --admin-bg-card: #222327;
+  --admin-bg-input: #1b1c20;
+  --admin-border: rgba(255, 255, 255, 0.1);
+  --admin-border-strong: rgba(255, 255, 255, 0.15);
+  --admin-separator: #3f4149;
+  --admin-text: rgba(255, 255, 255, 0.9);
+  --admin-text-muted: rgba(255, 255, 255, 0.55);
+  --admin-btn-bg: #222327;
+  --admin-btn-hover: #333;
+  --admin-btn-text: rgba(255, 255, 255, 0.9);
+  --admin-input-bg: #1b1c20;
+  --admin-input-border: rgba(255, 255, 255, 0.15);
+  --admin-row-hover: #28292e;
+  --admin-row-selected: #2d2e33;
+  --admin-nav-link-text: #60a5fa;
+  --admin-nav-link-hover-bg: rgba(255, 255, 255, 0.08);
+  --admin-nav-link-hover-text: rgba(255, 255, 255, 0.95);
+  --admin-nav-link-active-bg: #222327;
+  --admin-nav-link-active-text: rgba(255, 255, 255, 0.95);
+}
+
+/* Light mode overrides */
+.admin-panel-root.admin-light-mode main {
+  --admin-bg: #fff;
+  --admin-bg-card: #f9f9f9;
+  --admin-bg-input: #fff;
+  --admin-border: #eee;
+  --admin-border-strong: #ddd;
+  --admin-separator: #eee;
+  --admin-text: #333;
+  --admin-text-muted: #666;
+  --admin-btn-bg: #f5f5f5;
+  --admin-btn-hover: #eee;
+  --admin-btn-text: #333;
+  --admin-input-bg: #fff;
+  --admin-input-border: #ddd;
+  --admin-row-hover: #f5f5f5;
+  --admin-row-selected: #e8f4ff;
+  --admin-nav-link-text: #1a73e8;
+  --admin-nav-link-hover-bg: #f0f0f0;
+  --admin-nav-link-hover-text: #333;
+  --admin-nav-link-active-bg: #e8e8e8;
+  --admin-nav-link-active-text: #333;
+}
+
+/* Sidebar / nav links (settings sub-menu, etc.) - use global vars */
+.admin-panel-root main .admin-nav-link {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  border-radius: 0.375rem;
+  color: var(--admin-nav-link-text);
+  background: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.admin-panel-root main .admin-nav-link:hover {
+  background: var(--admin-nav-link-hover-bg);
+  color: var(--admin-nav-link-hover-text);
+}
+.admin-panel-root main .admin-nav-link-active {
+  background: var(--admin-nav-link-active-bg);
+  color: var(--admin-nav-link-active-text);
+}
+.admin-panel-root main .admin-nav-link-active:hover {
+  background: var(--admin-nav-link-active-bg);
+  color: var(--admin-nav-link-active-text);
+}
+
+/* Secondary button (Add user, Cancel, Export, etc.) */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  border-radius: 0.375rem;
+  border: 1px solid var(--admin-border-strong);
+  background: var(--admin-btn-bg);
+  color: var(--admin-btn-text);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.admin-btn:hover:not(:disabled) {
+  background: var(--admin-btn-hover);
+}
+.admin-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Primary button (Save, Create, etc.) - blue, white text, normal weight */
+.admin-btn-primary,
+.admin-panel-root main .admin-btn-primary {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  border-radius: 0.375rem;
+  background: #2563eb;
+  color: #fff !important;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.admin-btn-primary:hover:not(:disabled),
+.admin-panel-root main .admin-btn-primary:hover:not(:disabled) {
+  background: #1d4ed8;
+  color: #fff !important;
+}
+.admin-btn-primary:disabled,
+.admin-panel-root main .admin-btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  color: #fff !important;
+}
+
+/* Danger button (Suspend, Delete) - use with admin-btn */
+.admin-btn.admin-btn-danger,
+.admin-panel-root main .admin-btn.admin-btn-danger {
+  color: #ef4444 !important;
+}
+.admin-panel-root main .admin-btn.admin-btn-danger:hover:not(:disabled) {
+  color: #f87171 !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn.admin-btn-danger {
+  color: #dc2626 !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn.admin-btn-danger:hover:not(:disabled) {
+  color: #b91c1c !important;
+}
+
+/* Export link style */
+.admin-panel-root main .export-link,
+.admin-panel-root main button.export-link,
+.admin-panel-root main a.export-link {
+  color: #1a73e8 !important;
+  background: none !important;
+  border: none !important;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.admin-panel-root main .export-link:hover,
+.admin-panel-root main button.export-link:hover,
+.admin-panel-root main a.export-link:hover {
+  color: #1557b0 !important;
+  text-decoration: underline;
+}
+
+/* Input, select, textarea */
+.admin-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--admin-input-border);
+  background: var(--admin-input-bg);
+  color: var(--admin-text);
+  outline: none;
+}
+.admin-input:focus {
+  border-color: #3b82f6;
+}
+.admin-input::placeholder {
+  color: var(--admin-text-muted);
+}
+
+/* Card / section container */
+.admin-card {
+  border-radius: 0.5rem;
+  border: 1px solid var(--admin-separator);
+  background: var(--admin-bg-card);
+  padding: 1rem 1.5rem;
+}
+
+/* Divider inside cards (border-top) */
+.admin-divider {
+  border-top: 1px solid var(--admin-separator);
+  padding-top: 1rem;
+  margin-top: 1rem;
+}
+
+/* Section header with bottom border */
+.admin-section-header {
+  border-bottom: 1px solid var(--admin-separator);
+}
+.admin-section-header-top {
+  border-top: 1px solid var(--admin-separator);
+}
+
+/* Expanded section (e.g. module edit form) */
+.admin-expanded-section {
+  border-top: 1px solid var(--admin-separator);
+  background: var(--admin-bg-input);
+}
+.admin-panel-root.admin-light-mode main .admin-expanded-section {
+  background: #f5f5f5 !important;
+  border-color: #eee !important;
+}
+
+/* Table container */
+.admin-table-wrap {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid var(--admin-separator);
+  background: var(--admin-bg);
+}
+
+/* Table - use border-t with separator color */
+.admin-table-wrap table,
+.admin-table-wrap thead tr,
+.admin-table-wrap tbody tr td {
+  border-color: var(--admin-separator) !important;
+}
+
+/* Table header */
+.admin-table-wrap thead tr {
+  border-bottom: 1px solid var(--admin-separator) !important;
+  background: var(--admin-bg-input) !important;
+  font-size: 11px;
+  font-weight: 500;
+}
+.admin-panel-root main .admin-table-wrap thead tr {
+  color: var(--admin-text-muted) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-table-wrap thead tr {
+  background: #eee !important;
+  color: #333 !important;
+}
+.admin-table-wrap tbody td {
+  border-top: 1px solid var(--admin-separator) !important;
+}
+.admin-table-wrap tbody tr:first-child td {
+  border-top: none !important;
+}
+
+/* Table row - selected state */
+.admin-table-row-selected {
+  background: var(--admin-row-selected) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-table-row-selected {
+  background: #e8f4ff !important;
+}
+.admin-panel-root.admin-light-mode main .admin-table-row-selected:hover {
+  background: #dceeff !important;
+}
+
+/* Light mode - override main * color but allow admin classes to work */
+.admin-panel-root.admin-light-mode main,
+.admin-panel-root.admin-light-mode main * {
+  color: #333333 !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn {
+  color: #333 !important;
+  background: #f5f5f5 !important;
+  border-color: #ddd !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn-primary {
+  color: #fff !important;
+  background: #2563eb !important;
+  border: none !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn-primary:hover:not(:disabled) {
+  color: #fff !important;
+  background: #1d4ed8 !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn-primary:disabled {
+  color: #fff !important;
+}
+.admin-panel-root.admin-light-mode main .admin-nav-link {
+  color: var(--admin-nav-link-text) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-nav-link:hover {
+  color: var(--admin-nav-link-hover-text) !important;
+  background: var(--admin-nav-link-hover-bg) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-nav-link-active {
+  color: var(--admin-nav-link-active-text) !important;
+  background: var(--admin-nav-link-active-bg) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-nav-link-active:hover {
+  color: var(--admin-nav-link-active-text) !important;
+  background: var(--admin-nav-link-active-bg) !important;
+}
+.admin-panel-root.admin-light-mode main .admin-btn:hover:not(:disabled) {
+  background: #eee !important;
+}
+.admin-panel-root.admin-light-mode main .admin-input {
+  color: #333 !important;
+  background: #fff !important;
+  border-color: #ddd !important;
+}
+.admin-panel-root.admin-light-mode main .admin-card {
+  background: #f9f9f9 !important;
+  border-color: #ddd !important;
+}
+.admin-panel-root.admin-light-mode main .admin-table-wrap {
+  background: #fff !important;
+  border-color: #ddd !important;
+}
+.admin-panel-root.admin-light-mode main a:hover {
+  color: #111 !important;
+}
+/* Reports tabs - Payments/Profits active state blue in light mode */
+.admin-panel-root.admin-light-mode main .reports-nav button[data-active="true"] {
+  color: #1a73e8 !important;
+}
+.admin-panel-root.admin-light-mode main input:not(.admin-input),
+.admin-panel-root.admin-light-mode main select:not(.admin-input),
+.admin-panel-root.admin-light-mode main textarea:not(.admin-input) {
+  color: #333333 !important;
+  background: #fff !important;
+  border-color: #ddd !important;
+}
+.admin-panel-root.admin-light-mode main table {
+  background: #fff !important;
+}
+.admin-panel-root.admin-light-mode main thead tr {
+  background: #eee !important;
+}
+.admin-panel-root.admin-light-mode main tbody tr,
+.admin-panel-root.admin-light-mode main tbody tr:hover {
+  background: #fff !important;
+  border-color: #eee !important;
+}
+.admin-panel-root.admin-light-mode main td {
+  border-color: #eee !important;
+}
+.admin-text-muted {
+  color: var(--admin-text-muted) !important;
+}
+
+/* Section divider - subtle thin line between sections */
+.oc-section-divider {
+  border: 0;
+  border-top: 1px solid rgba(234, 234, 234, 0.08);
+  margin-top: 6rem;
+  padding-top: 6rem;
+}
+
+/* Section with gradient border (like Templates in dashboard) */
+.oc-gradient-border {
+  border: 1px solid transparent;
+  background: linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(135deg, rgba(108, 59, 255, 0.6), rgba(0, 229, 255, 0.5), rgba(255, 99, 99, 0.4)) border-box;
+}
+
+/* Card outline - subtle light gray border, applied across all pages */
+.oc-card-outline {
+  border: 1px solid rgba(234, 234, 234, 0.15);
+}
+
+/* Section heading - italic emphasis (last word), sans-serif to match image */
+.section-heading-emphasis {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(234, 234, 234, 0.78);
+}
+
+/* OpenClaw dark navy black background */
+.star-bg {
+  background-color: #0a0c0f;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(108, 59, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 50%, rgba(0, 229, 255, 0.06), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 0% 80%, rgba(108, 59, 255, 0.05), transparent 70%),
+    radial-gradient(rgba(234, 234, 234, 0.02) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
 }

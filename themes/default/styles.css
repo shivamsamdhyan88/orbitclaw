@@ -1,0 +1,427 @@
+/* Theme: Default - OpenClaw dark navy + purple */
+:root {
+  --oc-bg: #0a0c0f;
+  --oc-bg-card: #12151a;
+  --oc-surface: #161a20;
+  --oc-surface-hover: #1c2129;
+  --oc-border: rgba(234, 234, 234, 0.08);
+  --oc-text: #EAEAEA;
+  --oc-text-muted: rgba(234, 234, 234, 0.6);
+  --oc-primary: #6C3BFF;
+  --oc-primary-hover: #8A63FF;
+  --oc-accent: #00E5FF;
+  --oc-accent-glow: rgba(0, 229, 255, 0.25);
+  --app-bg: #0a0c0f;
+  --app-charcoal: #161a20;
+  --app-charcoal-deep: #12151a;
+  --app-surface: #161a20;
+  --app-surface-hover: #1c2129;
+  --app-text: #EAEAEA;
+  --app-text-muted: rgba(234, 234, 234, 0.6);
+  --app-accent: #6C3BFF;
+  --app-accent-hover: #8A63FF;
+  --app-highlight: #6C3BFF;
+  --app-highlight-hover: #8A63FF;
+}
+
+.app-card {
+  background: var(--app-surface);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.app-card:hover {
+  background: var(--app-surface-hover);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.oc-card-outline {
+  border: 1px solid rgba(234, 234, 234, 0.15);
+}
+
+.oc-gradient-border {
+  border: 1px solid transparent;
+  background: linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(135deg, rgba(108, 59, 255, 0.6), rgba(0, 229, 255, 0.5), rgba(255, 99, 99, 0.4)) border-box;
+}
+
+.section-heading-emphasis {
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(234, 234, 234, 0.78);
+}
+
+.star-bg {
+  background-color: #0a0c0f;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(108, 59, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 50%, rgba(0, 229, 255, 0.06), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 0% 80%, rgba(108, 59, 255, 0.05), transparent 70%),
+    radial-gradient(rgba(234, 234, 234, 0.02) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
+
+/* ========== User Dashboard - Orbitly/CRM-style light theme ========== */
+.app-dashboard-shell {
+  --dash-bg: #f8fafc;
+  --dash-sidebar: #ffffff;
+  --dash-sidebar-gradient: linear-gradient(180deg, #ffffff 0%, #f8fcf8 100%);
+  --dash-card: #ffffff;
+  --dash-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --dash-text: #1e1e1e;
+  --dash-text-muted: #666666;
+  --dash-border: rgba(0, 0, 0, 0.08);
+  --dash-active-bg: #dcfce7;
+  --dash-active-text: #166534;
+  --dash-primary-btn: #1e1e1e;
+  --dash-primary-btn-hover: #333333;
+  --dash-accent: #22c55e;
+  --dash-accent-muted: #bbf7d0;
+}
+
+.app-dashboard-shell .star-bg,
+.app-dashboard-shell .flex.min-h-screen {
+  background: var(--dash-bg) !important;
+  background-image: none !important;
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell aside {
+  background: var(--dash-sidebar-gradient) !important;
+  border-right-color: var(--dash-border) !important;
+  box-shadow: 1px 0 0 var(--dash-border);
+}
+
+.app-dashboard-shell aside a,
+.app-dashboard-shell aside button,
+.app-dashboard-shell aside div {
+  color: inherit;
+}
+
+.app-dashboard-shell aside .text-\[\#EAEAEA\],
+.app-dashboard-shell aside [class*="EAEAEA"],
+.app-dashboard-shell aside .text-white {
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell aside .text-\[\#EAEAEA\]\/45,
+.app-dashboard-shell aside .text-\[\#EAEAEA\]\/35,
+.app-dashboard-shell aside .text-\[\#EAEAEA\]\/70,
+.app-dashboard-shell aside .text-white\/45 {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell aside .nav-link-active {
+  background: var(--dash-active-bg) !important;
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell aside .nav-link-active:hover {
+  background: var(--dash-active-bg) !important;
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell aside a.rounded-2xl:not(.nav-link-active):hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell aside .text-\[\#6C3BFF\] {
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell aside .bg-white\/\[0\.06\] {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.app-dashboard-shell aside .oc-card-outline {
+  border-color: var(--dash-border) !important;
+  background: var(--dash-card) !important;
+  box-shadow: var(--dash-card-shadow) !important;
+}
+
+.app-dashboard-shell aside [class*="6C3BFF"],
+.app-dashboard-shell aside .bg-\[\#6C3BFF\] {
+  background: var(--dash-primary-btn) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.app-dashboard-shell aside [class*="6C3BFF"]:hover,
+.app-dashboard-shell aside .bg-\[\#6C3BFF\]:hover {
+  background: var(--dash-primary-btn-hover) !important;
+}
+
+.app-dashboard-shell aside .border-white\/\[0\.06\] {
+  border-color: var(--dash-border) !important;
+}
+
+.app-dashboard-shell header {
+  background: var(--dash-card) !important;
+  border-bottom-color: var(--dash-border) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.app-dashboard-shell header [class*="6C3BFF"],
+.app-dashboard-shell header .bg-\[\#6C3BFF\] {
+  background: var(--dash-primary-btn) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.app-dashboard-shell header [class*="6C3BFF"]:hover,
+.app-dashboard-shell header .bg-\[\#6C3BFF\]:hover {
+  background: var(--dash-primary-btn-hover) !important;
+}
+
+.app-dashboard-shell header .bg-white\/\[0\.06\] {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell header .plan-selector .text-\[\#1e1e1e\],
+.app-dashboard-shell header .plan-selector .text-\[\#666666\] {
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell header .plan-selector .text-\[\#666666\] {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell header .plan-selector .bg-white\/\[0\.08\] {
+  background: rgba(0, 0, 0, 0.06) !important;
+}
+
+.app-dashboard-shell header .plan-selector:hover {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.app-dashboard-shell main {
+  background: var(--dash-bg) !important;
+  color: var(--dash-text) !important;
+}
+
+
+.app-dashboard-shell main .text-\[\#EAEAEA\],
+.app-dashboard-shell main .text-\[\#EAEAEA\]\/90,
+.app-dashboard-shell main .text-white\/92,
+.app-dashboard-shell main .text-white\/90,
+.app-dashboard-shell main .text-white\/85,
+.app-dashboard-shell main .text-white\/80,
+.app-dashboard-shell main [class*="EAEAEA"],
+.app-dashboard-shell main [class*="white/92"],
+.app-dashboard-shell main [class*="white/90"],
+.app-dashboard-shell main [class*="white/85"],
+.app-dashboard-shell main [class*="white/80"] {
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell main .text-\[\#EAEAEA\]\/60,
+.app-dashboard-shell main .text-\[\#EAEAEA\]\/55,
+.app-dashboard-shell main .text-\[\#EAEAEA\]\/50,
+.app-dashboard-shell main .text-\[\#EAEAEA\]\/45,
+.app-dashboard-shell main .text-white\/60,
+.app-dashboard-shell main .text-white\/55,
+.app-dashboard-shell main .text-white\/50,
+.app-dashboard-shell main .text-white\/45,
+.app-dashboard-shell main [class*="white/60"],
+.app-dashboard-shell main [class*="white/55"],
+.app-dashboard-shell main [class*="white/50"],
+.app-dashboard-shell main [class*="white/45"] {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell main .oc-card-outline {
+  background: var(--dash-card) !important;
+  border-color: var(--dash-border) !important;
+  box-shadow: var(--dash-card-shadow) !important;
+}
+
+.app-dashboard-shell main .oc-card-outline:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+}
+
+.app-dashboard-shell main .oc-gradient-border {
+  background: var(--dash-card) !important;
+  border: 1px solid var(--dash-border) !important;
+  box-shadow: var(--dash-card-shadow) !important;
+}
+
+.app-dashboard-shell main .oc-gradient-border .oc-card-outline {
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+.app-dashboard-shell main [class*="6C3BFF"]:not([class*="/20"]):not([class*="/30"]),
+.app-dashboard-shell main button[class*="6C3BFF"],
+.app-dashboard-shell main .bg-\[\#6C3BFF\] {
+  background: var(--dash-primary-btn) !important;
+  color: #fff !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.app-dashboard-shell main [class*="6C3BFF"]:hover:not([class*="/20"]):not([class*="/30"]),
+.app-dashboard-shell main .bg-\[\#6C3BFF\]:hover,
+.app-dashboard-shell main .hover\:bg-\[\#8A63FF\]:hover {
+  background: var(--dash-primary-btn-hover) !important;
+}
+
+.app-dashboard-shell main a[class*="6C3BFF"]:not([class*="bg-"]),
+.app-dashboard-shell main .text-\[\#6C3BFF\],
+.app-dashboard-shell main a.text-\[\#6C3BFF\],
+.app-dashboard-shell main .hover\:text-\[\#8A63FF\]:hover {
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell main [class*="6C3BFF/20"],
+.app-dashboard-shell main [class*="6C3BFF/30"],
+.app-dashboard-shell main .bg-\[\#6C3BFF\]\/20,
+.app-dashboard-shell main .bg-\[\#6C3BFF\]\/30 {
+  background: var(--dash-accent-muted) !important;
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell main [class*="6C3BFF/20"]:hover,
+.app-dashboard-shell main [class*="6C3BFF/30"]:hover {
+  background: #bbf7d0 !important;
+}
+
+.app-dashboard-shell main .bg-amber-500\/10 {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+}
+
+.app-dashboard-shell main .text-amber-100 {
+  color: #92400e !important;
+}
+
+.app-dashboard-shell main .bg-white\/\[0\.06\] {
+  background: rgba(0, 0, 0, 0.04) !important;
+}
+
+.app-dashboard-shell main .bg-\[\#1c2129\],
+.app-dashboard-shell main .bg-\[\#252b33\] {
+  background: var(--dash-primary-btn) !important;
+  color: #fff !important;
+}
+
+.app-dashboard-shell main .bg-\[\#1c2129\]:hover,
+.app-dashboard-shell main .hover\:bg-\[\#252b33\]:hover {
+  background: var(--dash-primary-btn-hover) !important;
+}
+
+.app-dashboard-shell main .ring-\[\#6C3BFF\] {
+  --tw-ring-color: var(--dash-accent) !important;
+  box-shadow: 0 0 0 2px var(--dash-accent) !important;
+}
+
+.app-dashboard-shell main .bg-\[\#ececec\] {
+  background: #f3f4f6 !important;
+  color: var(--dash-text) !important;
+  border: 1px solid var(--dash-border) !important;
+}
+
+.app-dashboard-shell main .text-\[\#4a4a4a\] {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell main .hover\:bg-white\/\[0\.05\]:hover,
+.app-dashboard-shell main .hover\:bg-white\/\[0\.06\]:hover {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+
+.app-dashboard-shell main .hover\:border-white\/\[0\.1\]:hover {
+  border-color: var(--dash-border) !important;
+}
+
+.app-dashboard-shell main .bg-white\/10 {
+  background: var(--dash-accent-muted) !important;
+  color: var(--dash-active-text) !important;
+}
+
+.app-dashboard-shell main .text-white\/60 {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell .border-white\/\[0\.06\] {
+  border-color: var(--dash-border) !important;
+}
+
+.app-dashboard-shell header .bg-white\/\[0\.04\],
+.app-dashboard-shell header .bg-white\/\[0\.08\] {
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell header .text-white\/70,
+.app-dashboard-shell header .hover\:text-white:hover {
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] {
+  background: var(--dash-card) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid var(--dash-border) !important;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/90,
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/50,
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/55,
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/40 {
+  color: var(--dash-text) !important;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/50 {
+  color: var(--dash-text-muted) !important;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] .text-white\/40 {
+  color: var(--dash-text-muted) !important;
+  opacity: 0.9;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] .border-white\/5 {
+  border-color: var(--dash-border) !important;
+}
+
+.app-dashboard-shell .bg-\[\#141b23\] .hover\:bg-white\/5:hover {
+  background: rgba(0, 0, 0, 0.03) !important;
+}
+
+.app-dashboard-shell .grid.place-items-center.rounded-xl {
+  color: var(--dash-text) !important;
+}
+
+/* Buy Credits - selected & hover states */
+.app-dashboard-shell main #buy-credits button.ring-2 {
+  background: #f3f4f6 !important;
+}
+.app-dashboard-shell main #buy-credits button:not(.ring-2):hover {
+  background: #f8fafc !important;
+}
+
+/* Tables - header & row separation */
+.app-dashboard-shell main table thead tr {
+  background: #f8fafc !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+.app-dashboard-shell main table thead th {
+  color: #1e1e1e !important;
+  font-weight: 600 !important;
+}
+.app-dashboard-shell main table tbody tr {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ========== Home Page - Light theme (matches dashboard) ========== */
+.home-page-shell {
+  --home-bg: #f8fafc;
+  --home-text: #1e1e1e;
+  --home-text-muted: #666666;
+  --home-card: #ffffff;
+  --home-border: rgba(0, 0, 0, 0.08);
+  --home-accent: #22c55e;
+}
+
+.home-page-shell .oc-section-divider {
+  border-top-color: rgba(0, 0, 0, 0.08) !important;
+}

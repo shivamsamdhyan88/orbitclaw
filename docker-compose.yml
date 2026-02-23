@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    container_name: openclaw-postgres
+    environment:
+      POSTGRES_DB: openclaw
+      POSTGRES_USER: openclaw
+      POSTGRES_PASSWORD: openclaw
+    ports:
+      - "5432:5432"
+    volumes:
+      - openclaw_pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: openclaw-app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://openclaw:openclaw@db:5432/openclaw
+    volumes:
+      # Session logs read access (get-latest-usage API)
+      - ./.runtime:/app/.runtime:ro
+    depends_on:
+      - db
+
+volumes:
+  openclaw_pgdata:
+

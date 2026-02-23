@@ -1,24 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) project (App Router + Tailwind) for a SaaS-style landing page similar in *structure* to simple onboarding sites (hero → steps → comparison → pricing → FAQ), with original UI/copy.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies (already installed if you used the scaffold command), then run the dev server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Authentication + PostgreSQL (local)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1) Start Postgres:
+
+```bash
+docker compose up -d
+```
+
+2) Create your `.env` from `.env.example` and fill:
+- `DATABASE_URL`
+- `NEXTAUTH_SECRET`
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`
+
+3) Create tables:
+
+```bash
+npm run db:migrate
+```
+
+## Where to edit
+
+- **Landing page**: `app/page.tsx`
+- **Site metadata (title/description/OG)**: `app/layout.tsx`
+- **Turbopack root warning fix**: `next.config.ts`
+- **Global styles / theme variables**: `app/globals.css`
+
+## Important
+
+- Update `metadataBase` in `app/layout.tsx` to your real domain before deploying.
+
+## Production build
+
+```bash
+npm run build
+npm run start
+```
 
 ## Learn More
 

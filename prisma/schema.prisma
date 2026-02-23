@@ -1,0 +1,479 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// NextAuth.js / Auth models (Prisma Adapter)
+// Docs: https://authjs.dev/reference/adapter/prisma
+
+enum UserPlan {
+  free
+  starter
+  pro
+}
+
+enum UserStatus {
+  active
+  unpaid
+  blocked
+}
+
+model User {
+  id            Int       @id @default(autoincrement())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+
+  accounts      Account[]
+  sessions      Session[]
+  password      UserPassword?
+
+  // SaaS user management
+  plan          UserPlan   @default(free)
+  status        UserStatus @default(active)
+
+  // User 2FA (TOTP)
+  totpEnabled   Boolean   @default(false)
+  totpSecretEnc String?
+  totpEnabledAt DateTime?
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  lastLoginAt   DateTime?
+
+  bots          Bot[]
+  billing       Billing?
+  adminEvents   AdminEvent[]
+  loginHistory  UserLoginHistory[]
+
+  aiCredits     UserAICredits?
+  referralsMade AffiliateReferral[] @relation("Referrer")
+  referralsGot  AffiliateReferral[] @relation("Referred")
+  aiUsage            AICreditUsage[]
+  invoices           Invoice[]
+  pendingDeployments PendingDeployment[]
+}
+
+model UserLoginHistory {
+  id        String   @id @default(cuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ip        String?
+  userAgent String?
+  location  String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([ip])
+  @@index([createdAt])
+}
+
+model UserPassword {
+  id           String   @id @default(cuid())
+  userId       Int      @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            Int
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// Admin portal authentication (separate from NextAuth end-user auth)
+enum AdminRole {
+  super_admin
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         AdminRole @default(super_admin)
+
+  // TOTP 2FA (Google Authenticator, etc.)
+  totpEnabled  Boolean  @default(false)
+  totpSecretEnc String?
+  totpEnabledAt DateTime?
+  totpLastUsedAt DateTime?
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  lastLoginAt  DateTime?
+}
+
+enum BotStatus {
+  running
+  stopped
+  error
+  paused
+}
+
+model Bot {
+  id                  Int       @id @default(autoincrement())
+  ownerId             Int
+  owner               User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  planId              String?   // Plan for Docker resource limits (ramGb, vCpu)
+  plan                Plan?     @relation(fields: [planId], references: [id], onDelete: SetNull)
+
+  name                String?   // User-defined bot name
+  avatarUrl           String?   // User-uploaded avatar
+  selectedModel       String
+  telegramBotUsername String?
+  telegramBotTokenEnc String?
+
+  containerId         String?
+  vmId                String?
+
+  /** Secret for bot container to auth with our API (check-credits, deduct-usage) */
+  apiSecret           String?
+
+  status              BotStatus @default(stopped)
+  lastError           String?
+  lastHeartbeatAt     DateTime?
+
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  events              AdminEvent[]
+  aiUsage             AICreditUsage[]
+  pendingDeployments  PendingDeployment[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+enum BillingStatus {
+  paid
+  failed
+  trial
+  unpaid
+}
+
+model Billing {
+  id                   String        @id @default(cuid())
+  userId               Int           @unique
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  monthlyAmountCents   Int           @default(0)
+  status               BillingStatus @default(unpaid)
+  lastPaymentAt        DateTime?
+
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  paypalSubscriptionId String?
+
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model AdminEvent {
+  id          String   @id @default(cuid())
+  type        String
+  actorEmail  String
+  message     String?
+
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  botId       Int?
+  bot         Bot?     @relation(fields: [botId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+  @@index([actorEmail])
+}
+
+// Admin-defined plans (Starter, Pro, etc.) - prices in USD
+model Plan {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  priceUsd           Float    @default(0) // plan price in USD (e.g. 50)
+  interval           String   @default("monthly") // monthly | one_time
+  vCpu               Int      @default(2)
+  ramGb              Int      @default(2)
+  ssdGb              Int      @default(20)
+  aiCreditsCents     Int      @default(0) // deprecated, use aiCredits
+  aiCredits          Int      @default(0) // credits included with plan (1 USD = 1000 credits)
+  freeCreditsCostUsd Float    @default(0) // cost of free credits we give (e.g. 15)
+  serverCostUsd      Float    @default(0) // server cost per plan (e.g. 20)
+  maxAgents          Int      @default(1)
+  features           String?  @db.Text // JSON or plain text
+  active             Boolean  @default(true)
+  sortOrder          Int      @default(0)
+
+  createdAt          DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  bots               Bot[]
+  pendingDeployments PendingDeployment[]
+}
+
+// Credit packs for direct purchase (1 USD = 1000 credits)
+model CreditPack {
+  id          String   @id @default(cuid())
+  priceCents  Int      // e.g. 1000 = $10
+  credits     Int      // e.g. 10000 for $10
+  isPopular   Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// User AI credits (1 USD = 1000 credits)
+model UserAICredits {
+  id             String    @id @default(cuid())
+  userId         Int       @unique
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balanceCents   Int       @default(0) // deprecated, use credits
+  credits        Int       @default(0) // main balance (1 USD = 1000 credits)
+  lastRefreshedAt DateTime?
+  updatedAt      DateTime  @updatedAt
+}
+
+// Affiliate referrals
+model AffiliateReferral {
+  id              String   @id @default(cuid())
+  referrerId      Int
+  referrer        User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  referredId      Int
+  referred        User     @relation("Referred", fields: [referredId], references: [id], onDelete: Cascade)
+  commissionCents Int      @default(0)
+  status          String   @default("pending") // pending | paid
+  createdAt       DateTime @default(now())
+
+  @@index([referrerId])
+  @@index([referredId])
+}
+
+// Broadcast notifications from admin
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String?  @db.Text
+  createdAt DateTime @default(now())
+  reads     NotificationRead[]
+}
+
+// Tracks which users have read which notifications
+model NotificationRead {
+  id             String       @id @default(cuid())
+  userId         Int
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@unique([userId, notificationId])
+  @@index([userId])
+}
+
+// Credit reservation (before Gateway call) - prevents race condition
+model CreditReservation {
+  id              String   @id @default(cuid())
+  userId          Int
+  botId           Int
+  reservedCredits Int
+  status          String   @default("active") // active | settled | released
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([status, createdAt])
+}
+
+// AI usage tracking (for dashboard charts and limits)
+model AICreditUsage {
+  id        String   @id @default(cuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  botId     Int?
+  bot       Bot?     @relation(fields: [botId], references: [id], onDelete: SetNull)
+  model     String?
+  tokensUsed Int     @default(0)
+  costCents Int     @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Payment/invoice history
+model Invoice {
+  id                   String            @id @default(cuid())
+  userId               Int
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amountCents          Int               @default(0)
+  status               String            @default("pending") // paid | failed | refunded
+  stripeInvoiceId      String?
+  description          String?
+  pendingDeploymentId  String?           @unique
+  pendingDeployment    PendingDeployment? @relation(fields: [pendingDeploymentId], references: [id], onDelete: SetNull)
+  createdAt            DateTime          @default(now())
+
+  @@index([userId])
+}
+
+// Deployment waiting for payment - created when user fills form but hasn't paid
+enum PendingDeploymentStatus {
+  pending_payment
+  paid
+  deploying
+  deployed
+  failed
+  cancelled
+}
+
+model PendingDeployment {
+  id                  String                 @id @default(cuid())
+  userId              Int
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId              String
+  plan                Plan                   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  amountCents         Int
+  botName             String?
+  avatarUrl           String?
+  selectedModel       String
+  telegramBotTokenEnc String
+  telegramBotUsername String?
+  status              PendingDeploymentStatus @default(pending_payment)
+  stripeSessionId     String?
+  deploymentId       String?
+  botId              Int?
+  bot                Bot?                    @relation(fields: [botId], references: [id], onDelete: SetNull)
+  invoice             Invoice?
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+// Site-wide settings (admin configurable)
+model SiteSettings {
+  id        String   @id @default(cuid())
+  updatedAt DateTime @updatedAt
+
+  // Appearance / Themes
+  activeThemeSlug String? @default("default")
+
+  // General
+  logoUrl       String?
+  faviconUrl    String?
+  websiteName   String?   @default("ClawDeploy")
+  signupEnabled Boolean   @default(true)
+  resetPasswordEnabled Boolean @default(true)
+  termsEnabled  Boolean   @default(false)
+  termsText     String?   @db.Text
+  customHeader  String?   @db.Text
+  customFooter  String?   @db.Text
+  customSitemap String?   @db.Text
+  customRobots  String?   @db.Text
+
+  // Modules
+  affiliateEnabled Boolean @default(false)
+  affiliateCommissionPercent Int @default(100) // 0-100
+  googleSignInEnabled Boolean @default(false)
+  loginRateLimitEnabled Boolean @default(false)
+  loginMaxAttempts Int @default(5)
+  loginWindowMinutes Int @default(15)
+  adminBasePath String? // e.g. "cpanel" -> /cpanel, null = "admin"
+
+  // Payment
+  stripeEnabled Boolean @default(false)
+  stripePublishableKey String?
+  stripeSecretKeyEnc   String?
+  paypalEnabled Boolean @default(false)
+  paypalClientId       String?
+  paypalClientSecretEnc String?
+  paypalApiUsername    String?
+  paypalApiPasswordEnc String?
+  paypalApiSignatureEnc String?
+  paypalPlanIdStarter  String?
+  paypalPlanIdPro      String?
+}
+
+// Model pricing: cost, API price, margin, credits per 1K tokens (input/output separate)
+model ModelCreditConfig {
+  id                    String   @id @default(cuid())
+  modelId               String   @unique // e.g. gpt-4o-mini, claude-3-5-sonnet
+  modelName             String   // display name
+  provider              String   // openai | anthropic | google
+  // Legacy single-rate (fallback when input/output not set)
+  costPer1kUsd          Float    @default(0)
+  sellingPricePer1kUsd  Float    @default(0)
+  // Input/output pricing (provider has different rates)
+  costInputPer1kUsd     Float    @default(0)
+  costOutputPer1kUsd    Float    @default(0)
+  sellingInputPer1kUsd  Float    @default(0)
+  sellingOutputPer1kUsd Float    @default(0)
+  active                Boolean  @default(true)
+  sortOrder             Int      @default(0)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+// AI model providers (API keys from admin instead of .env)
+model AIProvider {
+  id           String   @id @default(cuid())
+  provider     String   @unique // openai | anthropic | google
+  apiKeyEnc    String?  // encrypted API key
+  modelDefault String?  // default model id
+  balanceUsd   Float?   // cached balance from provider API
+  balanceAt    DateTime?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Admin login rate limiting (failed attempts by IP)
+model AdminLoginAttempt {
+  id         String   @id @default(cuid())
+  ip         String
+  attemptedAt DateTime @default(now())
+  success    Boolean  @default(false)
+  email      String?
+
+  @@index([ip, attemptedAt])
+}
+

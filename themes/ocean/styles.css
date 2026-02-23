@@ -1,0 +1,62 @@
+/* Theme: Default - OpenClaw dark navy + purple */
+:root {
+  --oc-bg: #0a0c0f;
+  --oc-bg-card: #12151a;
+  --oc-surface: #161a20;
+  --oc-surface-hover: #1c2129;
+  --oc-border: rgba(234, 234, 234, 0.08);
+  --oc-text: #EAEAEA;
+  --oc-text-muted: rgba(234, 234, 234, 0.6);
+  --oc-primary: #6C3BFF;
+  --oc-primary-hover: #8A63FF;
+  --oc-accent: #00E5FF;
+  --oc-accent-glow: rgba(0, 229, 255, 0.25);
+  --app-bg: #0a0c0f;
+  --app-charcoal: #161a20;
+  --app-charcoal-deep: #12151a;
+  --app-surface: #161a20;
+  --app-surface-hover: #1c2129;
+  --app-text: #EAEAEA;
+  --app-text-muted: rgba(234, 234, 234, 0.6);
+  --app-accent: #6C3BFF;
+  --app-accent-hover: #8A63FF;
+  --app-highlight: #6C3BFF;
+  --app-highlight-hover: #8A63FF;
+}
+
+.app-card {
+  background: var(--app-surface);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.app-card:hover {
+  background: var(--app-surface-hover);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.oc-card-outline {
+  border: 1px solid rgba(234, 234, 234, 0.15);
+}
+
+.oc-gradient-border {
+  border: 1px solid transparent;
+  background: linear-gradient(transparent, transparent) padding-box,
+    linear-gradient(135deg, rgba(108, 59, 255, 0.6), rgba(0, 229, 255, 0.5), rgba(255, 99, 99, 0.4)) border-box;
+}
+
+.section-heading-emphasis {
+  font-style: italic;
+  font-weight: 500;
+  color: rgba(234, 234, 234, 0.78);
+}
+
+.star-bg {
+  background-color: #0a0c0f;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(108, 59, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 50%, rgba(0, 229, 255, 0.06), transparent 70%),
+    radial-gradient(ellipse 50% 30% at 0% 80%, rgba(108, 59, 255, 0.05), transparent 70%),
+    radial-gradient(rgba(234, 234, 234, 0.02) 0.5px, transparent 0.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px;
+}
