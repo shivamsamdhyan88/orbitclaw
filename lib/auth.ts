@@ -1,11 +1,58 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+const providers: NextAuthOptions["providers"] = [
+  CredentialsProvider({
+    name: "Credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      const email = (credentials?.email || "").trim().toLowerCase();
+      const password = credentials?.password || "";
+
+      if (!email || password.length < 1) return null;
+
+      const user = await prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          status: true,
+          password: { select: { passwordHash: true } },
+        },
+      });
+
+      if (!user?.email) return null;
+      if (user.status === "blocked") return null;
+      if (!user.password?.passwordHash) return null;
+
+      const ok = await bcrypt.compare(password, user.password.passwordHash);
+      if (!ok) return null;
+
+      return { id: String(user.id), email: user.email, name: user.name };
+    },
+  }),
+];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    })
+  );
+}
+
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
+  providers,
   events: {
     async signIn({ user }) {
       if (!user?.id) return;
@@ -28,7 +75,7 @@ export const authOptions: NextAuthOptions = {
           });
           await prisma.user.update({
             where: { id: uid },
-          data: { lastLoginAt: new Date() },
+            data: { lastLoginAt: new Date() },
           });
         }
       } catch {
@@ -36,48 +83,11 @@ export const authOptions: NextAuthOptions = {
       }
     },
   },
-  providers: [
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        const email = (credentials?.email || "").trim().toLowerCase();
-        const password = credentials?.password || "";
-
-        if (!email || password.length < 1) return null;
-
-        const user = await prisma.user.findUnique({
-          where: { email },
-          select: {
-            id: true,
-            email: true,
-            name: true,
-            status: true,
-            password: { select: { passwordHash: true } },
-          },
-        });
-
-        if (!user?.email) return null;
-        if (user.status === "blocked") return null;
-        if (!user.password?.passwordHash) return null;
-
-        const ok = await bcrypt.compare(password, user.password.passwordHash);
-        if (!ok) return null;
-
-        return { id: String(user.id), email: user.email, name: user.name };
-      },
-    }),
-  ],
   session: {
-    // Credentials provider in NextAuth v4 requires JWT strategy.
     strategy: "jwt",
   },
   callbacks: {
     async jwt({ token, user }) {
-      // Persist id/email in the JWT so server components can trust it.
       if (user) {
         token.sub = user.id;
         token.email = user.email;
@@ -87,7 +97,6 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        // Expose user id to the client (useful for ownership checks later)
         const sub = token.sub;
         (session.user as { id?: number }).id =
           typeof sub === "number" ? sub : typeof sub === "string" ? parseInt(sub, 10) : undefined;
@@ -100,4 +109,3 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
-

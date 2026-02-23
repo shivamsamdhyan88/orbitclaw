@@ -67,6 +67,7 @@ function BrandHeader({ authed, logoUrl, websiteName, signupEnabled }: { authed: 
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-8 text-sm font-medium text-[#666666] md:flex">
+          <Link href="/" className="transition hover:text-[#1e1e1e]">Home</Link>
           <a href="#steps" className="transition hover:text-[#1e1e1e]">How it works</a>
           <a href="#pricing" className="transition hover:text-[#1e1e1e]">Pricing</a>
           <a href="#faq" className="transition hover:text-[#1e1e1e]">FAQ</a>
